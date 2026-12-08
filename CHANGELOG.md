@@ -11,6 +11,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Deprecated
 ### Removed
 ### Fixed
+- Fix the deprecated `OpenSearch\Common\Exceptions\OpenSearchException` interface triggering a `NoNodesAvailableException` deprecation whenever any exception is loaded, and `ServerErrorResponseException` naming `RequestTimeout408Exception` in its deprecation ([#393](https://github.com/opensearch-project/opensearch-php/issues/393))
 - Fix trace log curl command dropping `pretty=true` when the URL already has a query string ([#439](https://github.com/opensearch-project/opensearch-php/pull/439))
 ### Updated APIs
 - Updated opensearch-php APIs to reflect [opensearch-api-specification@fac6af8](https://github.com/opensearch-project/opensearch-api-specification/commit/fac6af8c6a61ab9583dc49c3c9fda7f72a9cb188)
