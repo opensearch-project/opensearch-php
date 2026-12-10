@@ -48,7 +48,9 @@ use OpenSearch\Endpoints\Indices\GetIndexTemplate;
 use OpenSearch\Endpoints\Indices\GetMapping;
 use OpenSearch\Endpoints\Indices\GetSettings;
 use OpenSearch\Endpoints\Indices\GetTemplate;
+use OpenSearch\Endpoints\Indices\GetTierStatus;
 use OpenSearch\Endpoints\Indices\GetUpgrade;
+use OpenSearch\Endpoints\Indices\ListTierStatus;
 use OpenSearch\Endpoints\Indices\ModifyDataStream;
 use OpenSearch\Endpoints\Indices\Open;
 use OpenSearch\Endpoints\Indices\PutAlias;
@@ -61,6 +63,7 @@ use OpenSearch\Endpoints\Indices\Refresh;
 use OpenSearch\Endpoints\Indices\RefreshSearchAnalyzers;
 use OpenSearch\Endpoints\Indices\ResolveIndex;
 use OpenSearch\Endpoints\Indices\Rollover;
+use OpenSearch\Endpoints\Indices\Scale;
 use OpenSearch\Endpoints\Indices\Segments;
 use OpenSearch\Endpoints\Indices\ShardStores;
 use OpenSearch\Endpoints\Indices\Shrink;
@@ -68,6 +71,10 @@ use OpenSearch\Endpoints\Indices\SimulateIndexTemplate;
 use OpenSearch\Endpoints\Indices\SimulateTemplate;
 use OpenSearch\Endpoints\Indices\Split;
 use OpenSearch\Endpoints\Indices\Stats;
+use OpenSearch\Endpoints\Indices\SyncedFlush;
+use OpenSearch\Endpoints\Indices\TierCancel;
+use OpenSearch\Endpoints\Indices\TierHot;
+use OpenSearch\Endpoints\Indices\TierWarm;
 use OpenSearch\Endpoints\Indices\UpdateAliases;
 use OpenSearch\Endpoints\Indices\Upgrade;
 use OpenSearch\Endpoints\Indices\ValidateQuery;
@@ -863,6 +870,30 @@ class IndicesNamespace extends AbstractNamespace
     }
 
     /**
+     * Returns the tiering status of an index.This is an experimental API. It requires the `opensearch.experimental.feature.writable_warm_index.enabled` feature flag.
+     *
+     * @param array{index?: string, detailed?: bool, pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed} $params
+     * - index: The name of the index.
+     * - detailed: When `true`, includes the shards that are relocating (`shard_relocation_status`) in the response. (Default: false)
+     * - pretty: Whether to pretty-format the returned JSON response. (Default: false)
+     * - human: Whether to return human-readable values for statistics. (Default: false)
+     * - error_trace: Whether to include the stack trace of returned errors. (Default: false)
+     * - source: The URL-encoded request definition. Useful for libraries that do not accept a request body for non-POST requests.
+     * - filter_path: A comma-separated list of filters used to filter the response. Use wildcards to match any field or part of a field's name. To exclude fields, use `-`.
+     * @return array
+     */
+    public function getTierStatus(array $params = [])
+    {
+        $index = $this->extractArgument($params, 'index');
+
+        $endpoint = $this->endpointFactory->getEndpoint(GetTierStatus::class);
+        $endpoint->setParams($params);
+        $endpoint->setIndex($index);
+
+        return $this->performRequest($endpoint);
+    }
+
+    /**
      * The `_upgrade` API is no longer useful and will be removed.
      *
      * @param array{index?: mixed, allow_no_indices?: bool, expand_wildcards?: mixed, ignore_unavailable?: bool, pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed} $params
@@ -884,6 +915,32 @@ class IndicesNamespace extends AbstractNamespace
         $endpoint = $this->endpointFactory->getEndpoint(GetUpgrade::class);
         $endpoint->setParams($params);
         $endpoint->setIndex($index);
+
+        return $this->performRequest($endpoint);
+    }
+
+    /**
+     * Lists the in-progress tiering operations in the cluster.This is an experimental API. It requires the `opensearch.experimental.feature.writable_warm_index.enabled` feature flag.
+     *
+     * @param array{format?: mixed, h?: mixed, help?: bool, s?: mixed, target?: mixed, v?: bool, pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed} $params
+     * - format: A short version of the `Accept` header, such as `json` or `yaml`. (Default: text) (Options: cbor, json, smile, text, yaml)
+     * - h: A comma-separated list of column names to display.
+     * - help: Returns help information. (Default: false)
+     * - s: A comma-separated list of column names or column aliases to sort by.
+     * - target: Lists only the tiering operations that move indexes to this tier. When omitted, lists tiering operations to all tiers. (Options: _hot, _warm)
+     * - v: Enables verbose mode, which displays column headers. (Default: false)
+     * - pretty: Whether to pretty-format the returned JSON response. (Default: false)
+     * - human: Whether to return human-readable values for statistics. (Default: false)
+     * - error_trace: Whether to include the stack trace of returned errors. (Default: false)
+     * - source: The URL-encoded request definition. Useful for libraries that do not accept a request body for non-POST requests.
+     * - filter_path: A comma-separated list of filters used to filter the response. Use wildcards to match any field or part of a field's name. To exclude fields, use `-`.
+     * @return array
+     */
+    public function listTierStatus(array $params = [])
+    {
+
+        $endpoint = $this->endpointFactory->getEndpoint(ListTierStatus::class);
+        $endpoint->setParams($params);
 
         return $this->performRequest($endpoint);
     }
@@ -1214,6 +1271,32 @@ class IndicesNamespace extends AbstractNamespace
     }
 
     /**
+     * Scales an index to or from search-only mode.
+     *
+     * @param array{index?: string, pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed, body?: mixed} $params
+     * - index: The name of the index to scale.
+     * - pretty: Whether to pretty-format the returned JSON response. (Default: false)
+     * - human: Whether to return human-readable values for statistics. (Default: false)
+     * - error_trace: Whether to include the stack trace of returned errors. (Default: false)
+     * - source: The URL-encoded request definition. Useful for libraries that do not accept a request body for non-POST requests.
+     * - filter_path: A comma-separated list of filters used to filter the response. Use wildcards to match any field or part of a field's name. To exclude fields, use `-`.
+     * - body: (Required)
+     * @return array
+     */
+    public function scale(array $params = [])
+    {
+        $index = $this->extractArgument($params, 'index');
+        $body = $this->extractArgument($params, 'body');
+
+        $endpoint = $this->endpointFactory->getEndpoint(Scale::class);
+        $endpoint->setParams($params);
+        $endpoint->setIndex($index);
+        $endpoint->setBody($body);
+
+        return $this->performRequest($endpoint);
+    }
+
+    /**
      * Provides low-level information about segments in a Lucene index.
      *
      * @param array{index?: mixed, allow_no_indices?: bool, expand_wildcards?: mixed, ignore_unavailable?: bool, verbose?: bool, pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed} $params
@@ -1427,6 +1510,113 @@ class IndicesNamespace extends AbstractNamespace
         $endpoint = $this->endpointFactory->getEndpoint(Stats::class);
         $endpoint->setParams($params);
         $endpoint->setMetric($metric);
+        $endpoint->setIndex($index);
+
+        return $this->performRequest($endpoint);
+    }
+
+    /**
+     * Performs a normal flush. The synced flush operation has been removed and this compatibility route is deprecated.
+     *
+     * @param array{index?: mixed, allow_no_indices?: bool, expand_wildcards?: mixed, ignore_throttled?: bool, ignore_unavailable?: bool, pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed} $params
+     * - index: A comma-separated list of data streams, indexes, and aliases to flush. Supports wildcards.
+     * - allow_no_indices: Whether to return an error when a wildcard expression or `_all` resolves only to missing or closed indexes.
+     * - expand_wildcards: The types of indexes that wildcard expressions can match.
+     * - ignore_throttled: Whether to ignore indexes that are throttled.
+     * - ignore_unavailable: Whether to ignore missing or closed indexes.
+     * - pretty: Whether to pretty-format the returned JSON response. (Default: false)
+     * - human: Whether to return human-readable values for statistics. (Default: false)
+     * - error_trace: Whether to include the stack trace of returned errors. (Default: false)
+     * - source: The URL-encoded request definition. Useful for libraries that do not accept a request body for non-POST requests.
+     * - filter_path: A comma-separated list of filters used to filter the response. Use wildcards to match any field or part of a field's name. To exclude fields, use `-`.
+     * @return array
+     */
+    public function syncedFlush(array $params = [])
+    {
+        $index = $this->extractArgument($params, 'index');
+
+        $endpoint = $this->endpointFactory->getEndpoint(SyncedFlush::class);
+        $endpoint->setParams($params);
+        $endpoint->setIndex($index);
+
+        return $this->performRequest($endpoint);
+    }
+
+    /**
+     * Cancels an in-progress tiering operation on an index.This is an experimental API. It requires the `opensearch.experimental.feature.writable_warm_index.enabled` feature flag.
+     *
+     * @param array{index?: string, cluster_manager_timeout?: string, timeout?: string, pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed} $params
+     * - index: The name of the index whose tiering operation to cancel.
+     * - cluster_manager_timeout: Operation timeout for connection to cluster-manager node.
+     * - timeout: Period to wait for a response. If no response is received before the timeout expires, the request fails and returns an error.
+     * - pretty: Whether to pretty-format the returned JSON response. (Default: false)
+     * - human: Whether to return human-readable values for statistics. (Default: false)
+     * - error_trace: Whether to include the stack trace of returned errors. (Default: false)
+     * - source: The URL-encoded request definition. Useful for libraries that do not accept a request body for non-POST requests.
+     * - filter_path: A comma-separated list of filters used to filter the response. Use wildcards to match any field or part of a field's name. To exclude fields, use `-`.
+     * @return array
+     */
+    public function tierCancel(array $params = [])
+    {
+        $index = $this->extractArgument($params, 'index');
+
+        $endpoint = $this->endpointFactory->getEndpoint(TierCancel::class);
+        $endpoint->setParams($params);
+        $endpoint->setIndex($index);
+
+        return $this->performRequest($endpoint);
+    }
+
+    /**
+     * Moves an index from the warm tier to the hot tier.This is an experimental API. It requires the `opensearch.experimental.feature.writable_warm_index.enabled` feature flag.
+     *
+     * @param array{index?: string, cluster_manager_timeout?: string, timeout?: string, pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed} $params
+     * - index: The name of the index to move to the hot tier.
+     * - cluster_manager_timeout: Operation timeout for connection to cluster-manager node.
+     * - timeout: Accepted for compatibility but has no effect. Use `cluster_manager_timeout` to limit how long the request waits for the cluster state update.
+     * - pretty: Whether to pretty-format the returned JSON response. (Default: false)
+     * - human: Whether to return human-readable values for statistics. (Default: false)
+     * - error_trace: Whether to include the stack trace of returned errors. (Default: false)
+     * - source: The URL-encoded request definition. Useful for libraries that do not accept a request body for non-POST requests.
+     * - filter_path: A comma-separated list of filters used to filter the response. Use wildcards to match any field or part of a field's name. To exclude fields, use `-`.
+     * @return array
+     */
+    public function tierHot(array $params = [])
+    {
+        $index = $this->extractArgument($params, 'index');
+
+        $endpoint = $this->endpointFactory->getEndpoint(TierHot::class);
+        $endpoint->setParams($params);
+        $endpoint->setIndex($index);
+
+        return $this->performRequest($endpoint);
+    }
+
+    /**
+     * Moves an index from the hot tier to the warm tier.This is an experimental API. It requires the `opensearch.experimental.feature.tiered_remote_index.enabled` feature flag in versions 2.16 to 2.19, and the `opensearch.experimental.feature.writable_warm_index.enabled` feature flag in version 3.0 and later.In versions 2.16 to 3.0, the request only validates the indexes: it responds when no index matches or every index is rejected, and doesn't respond if it accepts an index.Not available in versions 3.1 to 3.6.Starting with version 3.7, the request accepts exactly one index.
+     *
+     * @param array{index?: mixed, allow_no_indices?: bool, cluster_manager_timeout?: string, expand_wildcards?: mixed, ignore_throttled?: bool, ignore_unavailable?: bool, timeout?: string, wait_for_completion?: bool, pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed} $params
+     * - index: A comma-separated list or wildcard expression of index names to move to the warm tier. Starting with version 3.7, exactly one index name is accepted.
+     * - allow_no_indices: If `false`, the request returns an error if any wildcard expression, index alias, or `_all` value targets only missing or closed indexes. This behavior applies even if the request targets other open indexes. (Default: false)
+     * - cluster_manager_timeout: Operation timeout for connection to cluster-manager node.
+     * - expand_wildcards: Type of index that wildcard patterns can match. Supports comma-separated values, such as `open,hidden`.
+     * - ignore_throttled: If `true`, concrete, expanded or aliased indexes are ignored when frozen.
+     * - ignore_unavailable: If `false`, the request returns an error if it targets a missing or closed index. (Default: false)
+     * - timeout: Accepted for compatibility but has no effect. Use `cluster_manager_timeout` to limit how long the request waits for the cluster state update.
+     * - wait_for_completion: Accepted but has no effect, because these versions only validate the request. (Default: false)
+     * - pretty: Whether to pretty-format the returned JSON response. (Default: false)
+     * - human: Whether to return human-readable values for statistics. (Default: false)
+     * - error_trace: Whether to include the stack trace of returned errors. (Default: false)
+     * - source: The URL-encoded request definition. Useful for libraries that do not accept a request body for non-POST requests.
+     * - filter_path: A comma-separated list of filters used to filter the response. Use wildcards to match any field or part of a field's name. To exclude fields, use `-`.
+     * @return array
+     */
+    public function tierWarm(array $params = [])
+    {
+        $index = $this->extractArgument($params, 'index');
+
+        $endpoint = $this->endpointFactory->getEndpoint(TierWarm::class);
+        $endpoint->setParams($params);
         $endpoint->setIndex($index);
 
         return $this->performRequest($endpoint);
