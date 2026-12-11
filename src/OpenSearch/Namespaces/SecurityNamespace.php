@@ -24,6 +24,7 @@ use OpenSearch\Endpoints\Security\ConfigUpgradePerform;
 use OpenSearch\Endpoints\Security\CreateActionGroup;
 use OpenSearch\Endpoints\Security\CreateActionGroups;
 use OpenSearch\Endpoints\Security\CreateAllowlist;
+use OpenSearch\Endpoints\Security\CreateApiKey;
 use OpenSearch\Endpoints\Security\CreateRole;
 use OpenSearch\Endpoints\Security\CreateRoleMapping;
 use OpenSearch\Endpoints\Security\CreateRoleMappings;
@@ -32,6 +33,7 @@ use OpenSearch\Endpoints\Security\CreateUpdateTenancyConfig;
 use OpenSearch\Endpoints\Security\CreateUser;
 use OpenSearch\Endpoints\Security\CreateUserLegacy;
 use OpenSearch\Endpoints\Security\DeleteActionGroup;
+use OpenSearch\Endpoints\Security\DeleteApiKey;
 use OpenSearch\Endpoints\Security\DeleteDistinguishedName;
 use OpenSearch\Endpoints\Security\DeleteRole;
 use OpenSearch\Endpoints\Security\DeleteRoleMapping;
@@ -47,6 +49,7 @@ use OpenSearch\Endpoints\Security\GetActionGroup;
 use OpenSearch\Endpoints\Security\GetActionGroups;
 use OpenSearch\Endpoints\Security\GetAllCertificates;
 use OpenSearch\Endpoints\Security\GetAllowlist;
+use OpenSearch\Endpoints\Security\GetApiKeys;
 use OpenSearch\Endpoints\Security\GetAuditConfiguration;
 use OpenSearch\Endpoints\Security\GetCertificates;
 use OpenSearch\Endpoints\Security\GetConfiguration;
@@ -254,6 +257,29 @@ class SecurityNamespace extends AbstractNamespace
     }
 
     /**
+     * Creates a new API key with the specified permissions and duration.
+     *
+     * @param array{pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed, body?: mixed} $params
+     * - pretty: Whether to pretty-format the returned JSON response. (Default: false)
+     * - human: Whether to return human-readable values for statistics. (Default: false)
+     * - error_trace: Whether to include the stack trace of returned errors. (Default: false)
+     * - source: The URL-encoded request definition. Useful for libraries that do not accept a request body for non-POST requests.
+     * - filter_path: A comma-separated list of filters used to filter the response. Use wildcards to match any field or part of a field's name. To exclude fields, use `-`.
+     * - body: (Required)
+     * @return array
+     */
+    public function createApiKey(array $params = [])
+    {
+        $body = $this->extractArgument($params, 'body');
+
+        $endpoint = $this->endpointFactory->getEndpoint(CreateApiKey::class);
+        $endpoint->setParams($params);
+        $endpoint->setBody($body);
+
+        return $this->performRequest($endpoint);
+    }
+
+    /**
      * Creates or replaces multiple role mappings. Role mappings omitted from the request are unchanged. Every named role must exist, and all entries are validated before any changes are written.
      *
      * @param array{wait_for_completion?: bool, pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed, body?: mixed} $params
@@ -345,6 +371,29 @@ class SecurityNamespace extends AbstractNamespace
         $endpoint = $this->endpointFactory->getEndpoint(DeleteActionGroup::class);
         $endpoint->setParams($params);
         $endpoint->setActionGroup($action_group);
+
+        return $this->performRequest($endpoint);
+    }
+
+    /**
+     * Revokes an API key, making it immediately unusable for authentication.
+     *
+     * @param array{id?: string, pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed} $params
+     * - id: The unique identifier of the API key to revoke. (Required)
+     * - pretty: Whether to pretty-format the returned JSON response. (Default: false)
+     * - human: Whether to return human-readable values for statistics. (Default: false)
+     * - error_trace: Whether to include the stack trace of returned errors. (Default: false)
+     * - source: The URL-encoded request definition. Useful for libraries that do not accept a request body for non-POST requests.
+     * - filter_path: A comma-separated list of filters used to filter the response. Use wildcards to match any field or part of a field's name. To exclude fields, use `-`.
+     * @return array
+     */
+    public function deleteApiKey(array $params = [])
+    {
+        $id = $this->extractArgument($params, 'id');
+
+        $endpoint = $this->endpointFactory->getEndpoint(DeleteApiKey::class);
+        $endpoint->setParams($params);
+        $endpoint->setId($id);
 
         return $this->performRequest($endpoint);
     }
@@ -656,6 +705,26 @@ class SecurityNamespace extends AbstractNamespace
     {
 
         $endpoint = $this->endpointFactory->getEndpoint(GetAllowlist::class);
+        $endpoint->setParams($params);
+
+        return $this->performRequest($endpoint);
+    }
+
+    /**
+     * Returns all API keys, including active, expired, and revoked keys.
+     *
+     * @param array{pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed} $params
+     * - pretty: Whether to pretty-format the returned JSON response. (Default: false)
+     * - human: Whether to return human-readable values for statistics. (Default: false)
+     * - error_trace: Whether to include the stack trace of returned errors. (Default: false)
+     * - source: The URL-encoded request definition. Useful for libraries that do not accept a request body for non-POST requests.
+     * - filter_path: A comma-separated list of filters used to filter the response. Use wildcards to match any field or part of a field's name. To exclude fields, use `-`.
+     * @return array
+     */
+    public function getApiKeys(array $params = [])
+    {
+
+        $endpoint = $this->endpointFactory->getEndpoint(GetApiKeys::class);
         $endpoint->setParams($params);
 
         return $this->performRequest($endpoint);
