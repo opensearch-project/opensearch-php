@@ -30,6 +30,7 @@ use OpenSearch\Endpoints\Cluster\DescribeSettings;
 use OpenSearch\Endpoints\Cluster\ExistsComponentTemplate;
 use OpenSearch\Endpoints\Cluster\GetComponentTemplate;
 use OpenSearch\Endpoints\Cluster\GetDecommissionAwareness;
+use OpenSearch\Endpoints\Cluster\GetDeployment;
 use OpenSearch\Endpoints\Cluster\GetSettings;
 use OpenSearch\Endpoints\Cluster\GetWeightedRouting;
 use OpenSearch\Endpoints\Cluster\Health;
@@ -43,6 +44,7 @@ use OpenSearch\Endpoints\Cluster\RemoteInfo;
 use OpenSearch\Endpoints\Cluster\Reroute;
 use OpenSearch\Endpoints\Cluster\State;
 use OpenSearch\Endpoints\Cluster\Stats;
+use OpenSearch\Endpoints\Cluster\TransitionDeployment;
 
 /**
  * Class ClusterNamespace
@@ -265,6 +267,29 @@ class ClusterNamespace extends AbstractNamespace
         $endpoint = $this->endpointFactory->getEndpoint(GetDecommissionAwareness::class);
         $endpoint->setParams($params);
         $endpoint->setAwarenessAttributeName($awareness_attribute_name);
+
+        return $this->performRequest($endpoint);
+    }
+
+    /**
+     * Returns current cluster deployments, optionally filtered by deployment ID. A missing or finished deployment ID returns an empty deployments object.
+     *
+     * @param array{deployment_id?: string, pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed} $params
+     * - deployment_id: The deployment ID.
+     * - pretty: Whether to pretty-format the returned JSON response. (Default: false)
+     * - human: Whether to return human-readable values for statistics. (Default: false)
+     * - error_trace: Whether to include the stack trace of returned errors. (Default: false)
+     * - source: The URL-encoded request definition. Useful for libraries that do not accept a request body for non-POST requests.
+     * - filter_path: A comma-separated list of filters used to filter the response. Use wildcards to match any field or part of a field's name. To exclude fields, use `-`.
+     * @return array
+     */
+    public function getDeployment(array $params = [])
+    {
+        $deployment_id = $this->extractArgument($params, 'deployment_id');
+
+        $endpoint = $this->endpointFactory->getEndpoint(GetDeployment::class);
+        $endpoint->setParams($params);
+        $endpoint->setDeploymentId($deployment_id);
 
         return $this->performRequest($endpoint);
     }
@@ -623,6 +648,35 @@ class ClusterNamespace extends AbstractNamespace
         $endpoint->setIndexMetric($index_metric);
         $endpoint->setMetric($metric);
         $endpoint->setNodeId($node_id);
+
+        return $this->performRequest($endpoint);
+    }
+
+    /**
+     * Drains nodes matching the supplied attributes or finishes a deployment. Finishing a missing deployment succeeds.
+     *
+     * @param array{action?: string, deployment_id?: string, pretty?: bool, human?: bool, error_trace?: bool, source?: string, filter_path?: mixed, body?: mixed} $params
+     * - action: The deployment action.
+     * - deployment_id: The deployment ID. For `drain`, it must not start with an underscore or contain whitespace.
+     * - pretty: Whether to pretty-format the returned JSON response. (Default: false)
+     * - human: Whether to return human-readable values for statistics. (Default: false)
+     * - error_trace: Whether to include the stack trace of returned errors. (Default: false)
+     * - source: The URL-encoded request definition. Useful for libraries that do not accept a request body for non-POST requests.
+     * - filter_path: A comma-separated list of filters used to filter the response. Use wildcards to match any field or part of a field's name. To exclude fields, use `-`.
+     * - body:
+     * @return array
+     */
+    public function transitionDeployment(array $params = [])
+    {
+        $action = $this->extractArgument($params, 'action');
+        $deployment_id = $this->extractArgument($params, 'deployment_id');
+        $body = $this->extractArgument($params, 'body');
+
+        $endpoint = $this->endpointFactory->getEndpoint(TransitionDeployment::class);
+        $endpoint->setParams($params);
+        $endpoint->setAction($action);
+        $endpoint->setDeploymentId($deployment_id);
+        $endpoint->setBody($body);
 
         return $this->performRequest($endpoint);
     }
