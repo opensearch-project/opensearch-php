@@ -87,7 +87,7 @@ class Stats extends AbstractEndpoint
         if (is_array($node_id) === true) {
             $node_id = implode(",", $node_id);
         }
-        $this->node_id = rawurlencode($node_id);
+        $this->node_id = $node_id;
 
         return $this;
     }
@@ -100,7 +100,7 @@ class Stats extends AbstractEndpoint
         if (is_array($metric) === true) {
             $metric = implode(",", $metric);
         }
-        $this->metric = rawurlencode($metric);
+        $this->metric = $metric;
 
         return $this;
     }
@@ -113,7 +113,7 @@ class Stats extends AbstractEndpoint
         if (is_array($index_metric) === true) {
             $index_metric = implode(",", $index_metric);
         }
-        $this->index_metric = rawurlencode($index_metric);
+        $this->index_metric = $index_metric;
 
         return $this;
     }

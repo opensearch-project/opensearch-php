@@ -66,7 +66,7 @@ class GetRepository extends AbstractEndpoint
         if (is_array($repository) === true) {
             $repository = implode(",", $repository);
         }
-        $this->repository = rawurlencode($repository);
+        $this->repository = $repository;
 
         return $this;
     }
