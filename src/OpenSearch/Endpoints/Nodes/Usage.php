@@ -72,7 +72,7 @@ class Usage extends AbstractEndpoint
         if (is_array($node_id) === true) {
             $node_id = implode(",", $node_id);
         }
-        $this->node_id = rawurlencode($node_id);
+        $this->node_id = $node_id;
 
         return $this;
     }
@@ -85,7 +85,7 @@ class Usage extends AbstractEndpoint
         if (is_array($metric) === true) {
             $metric = implode(",", $metric);
         }
-        $this->metric = rawurlencode($metric);
+        $this->metric = $metric;
 
         return $this;
     }

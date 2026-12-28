@@ -79,7 +79,7 @@ class Stats extends AbstractEndpoint
         if (is_array($metric) === true) {
             $metric = implode(",", $metric);
         }
-        $this->metric = rawurlencode($metric);
+        $this->metric = $metric;
 
         return $this;
     }

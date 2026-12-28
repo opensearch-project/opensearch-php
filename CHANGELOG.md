@@ -12,6 +12,7 @@ Inspired from [Keep a Changelog](https://keepachangelog.com/en/1.0.0/)
 ### Removed
 ### Fixed
 - Fix trace log curl command dropping `pretty=true` when the URL already has a query string ([#439](https://github.com/opensearch-project/opensearch-php/pull/439))
+- Fix double encoding of URL parts that accept a list, such as alias and template names, which stopped wildcards from matching ([#NNN](https://github.com/opensearch-project/opensearch-php/pull/NNN))
 ### Updated APIs
 - Updated opensearch-php APIs to reflect [opensearch-api-specification@5e8dc15](https://github.com/opensearch-project/opensearch-api-specification/commit/5e8dc15f3f35a2ab8651d46ada0a3addb32f103b)
 - Updated opensearch-php APIs to reflect [opensearch-api-specification@31ba285](https://github.com/opensearch-project/opensearch-api-specification/commit/31ba2851c87e5f360fa720a55b10561565a7fa8b)

@@ -80,7 +80,7 @@ class Get extends AbstractEndpoint
         if (is_array($snapshot) === true) {
             $snapshot = implode(",", $snapshot);
         }
-        $this->snapshot = rawurlencode($snapshot);
+        $this->snapshot = $snapshot;
 
         return $this;
     }

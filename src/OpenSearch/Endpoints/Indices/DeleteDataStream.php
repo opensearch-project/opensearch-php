@@ -64,7 +64,7 @@ class DeleteDataStream extends AbstractEndpoint
         if (is_array($name) === true) {
             $name = implode(",", $name);
         }
-        $this->name = rawurlencode($name);
+        $this->name = $name;
 
         return $this;
     }

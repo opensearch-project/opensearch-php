@@ -75,7 +75,7 @@ class GetStats extends AbstractEndpoint
         if (is_array($stat) === true) {
             $stat = implode(",", $stat);
         }
-        $this->stat = rawurlencode($stat);
+        $this->stat = $stat;
 
         return $this;
     }

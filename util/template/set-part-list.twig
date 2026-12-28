@@ -7,7 +7,7 @@
         if (is_array(${{ part }}) === true) {
             ${{ part }} = implode(",", ${{ part }});
         }
-        $this->{{ part }} = rawurlencode(${{ part }});
+        $this->{{ part }} = ${{ part }};
 
         return $this;
     }

@@ -71,7 +71,7 @@ class Fielddata extends AbstractEndpoint
         if (is_array($fields) === true) {
             $fields = implode(",", $fields);
         }
-        $this->fields = rawurlencode($fields);
+        $this->fields = $fields;
 
         return $this;
     }

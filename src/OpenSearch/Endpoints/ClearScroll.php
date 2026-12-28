@@ -75,7 +75,7 @@ class ClearScroll extends AbstractEndpoint
         if (is_array($scroll_id) === true) {
             $scroll_id = implode(",", $scroll_id);
         }
-        $this->scroll_id = rawurlencode($scroll_id);
+        $this->scroll_id = $scroll_id;
 
         return $this;
     }

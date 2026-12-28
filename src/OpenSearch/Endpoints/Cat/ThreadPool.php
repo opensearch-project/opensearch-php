@@ -73,7 +73,7 @@ class ThreadPool extends AbstractEndpoint
         if (is_array($thread_pool_patterns) === true) {
             $thread_pool_patterns = implode(",", $thread_pool_patterns);
         }
-        $this->thread_pool_patterns = rawurlencode($thread_pool_patterns);
+        $this->thread_pool_patterns = $thread_pool_patterns;
 
         return $this;
     }
